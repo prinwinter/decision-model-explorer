@@ -4,7 +4,7 @@ A decision model is a fast model that answers a question by choosing among the o
 
 Try one in your browser at [decision-model-explorer](https://prinwinter.github.io/decision-model-explorer/): give it a context, a question and some options.
 
-It runs [Decision-2.0-Kai-0.6B](https://huggingface.co/vllm-sr/Decision-2.0-Kai-0.6B) ([vLLM Semantic Router](https://github.com/vllm-project/semantic-router)) on your own device with ONNX Runtime Web.
+It runs [Decision-2.0-Kai-0.6B](https://huggingface.co/vllm-sr/Decision-2.0-Kai-0.6B) on your own device with ONNX Runtime Web.
 
 ![Input → decision model → output](docs/screenshots/explorer.png)
 
