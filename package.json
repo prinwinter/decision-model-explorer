@@ -1,0 +1,42 @@
+{
+  "name": "decision-model-explorer",
+  "version": "1.0.0",
+  "description": "Interactive, in-browser educational lab for Decision-2.0-Kai-0.6B (vLLM Semantic Router decision model) — real inference with ONNX Runtime Web, no backend.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "decision-model",
+    "onnxruntime-web",
+    "webgpu",
+    "zero-shot-classification",
+    "education"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "npm run test:parity && npm run build && npm run test:e2e",
+    "test:tokens": "tsx tests/parity.ts --tokens-only",
+    "test:parity": "tsx tests/parity.ts",
+    "test:e2e": "node tests/e2e.mjs",
+    "screenshots": "node tests/screens.mjs",
+    "probe": "tsx scripts/probe.ts"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
+    "onnxruntime-web": "1.31.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "onnxruntime-node": "1.31.1",
+    "playwright": "^1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6"
+  }
+}

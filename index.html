@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Decision Model Explorer</title>
+    <meta name="description" content="An interactive lab for learning how decision models work, running Decision-2.0-Kai-0.6B directly in your browser" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1.5' fill='%23fff' opacity='.55'/%3E%3Crect x='14' y='8' width='4' height='17' rx='1.5' fill='%23fff'/%3E%3Crect x='21' y='13' width='4' height='12' rx='1.5' fill='%23fff' opacity='.75'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        const t = localStorage.getItem('dme-theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+      // Cross-origin isolation via service worker -> multi-threaded WASM inference.
+      // Opt out with ?nosw. Reloads at most once, right after the first install.
+      (function () {
+        if (window.crossOriginIsolated || !window.isSecureContext || !('serviceWorker' in navigator)) return;
+        if (new URLSearchParams(location.search).has('nosw')) return;
+        navigator.serviceWorker.register('./coi-sw.js').then(function (reg) {
+          var reloaded = false;
+          try { reloaded = sessionStorage.getItem('dme-coi-reload') === '1'; } catch (e) {}
+          if (reloaded) return; // browser doesn't support credentialless COEP: stay single-threaded
+          var go = function () { try { sessionStorage.setItem('dme-coi-reload', '1'); } catch (e) {} location.reload(); };
+          if (navigator.serviceWorker.controller) go();
+          else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+        }).catch(function () {});
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
