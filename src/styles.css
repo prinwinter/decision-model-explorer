@@ -83,7 +83,7 @@ input, textarea, select { font: inherit; color: var(--text); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .topbar-right .icon-btn { color: var(--text); }
 @media (max-width: 860px) {
-  .topbar-inner { flex-wrap: wrap; height: auto; padding: 10px 0 0; gap: 8px 12px; }
+  .topbar-inner { flex-wrap: wrap; height: auto; padding-top: 10px; gap: 8px 12px; } /* only the top: the side padding comes from .container */
 }
 
 main.container { padding-top: 32px; padding-bottom: 80px; min-height: calc(100vh - 140px); }
@@ -211,7 +211,7 @@ main.main-explorer { padding-top: 16px; padding-bottom: 16px; min-height: 0; }
 .ex-col-head { display: flex; align-items: center; gap: 8px; min-height: 30px; }
 .ex-col-head h2 { font-size: 15.5px; white-space: nowrap; }
 .ex-col-head .num-badge { width: 22px; height: 22px; font-size: 12px; }
-.ex-arrow { align-self: start; padding-top: 18px; display: grid; place-items: center; color: var(--text-3); font-size: 18px; font-weight: 700; }
+.ex-arrow { align-self: start; padding-top: 18px; display: grid; place-items: center; color: var(--text-3); font-size: 18px; font-weight: 700; pointer-events: none; }
 .ex-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 .ex-model .model-panel.bare { padding: 0 0 14px; border-bottom: 1px solid var(--border); }
 .ex-model .btn-primary { margin-top: 2px; }
@@ -222,7 +222,10 @@ main.main-explorer { padding-top: 16px; padding-bottom: 16px; min-height: 0; }
 .ex-res:not(.pending) .bar-fill { animation: fill-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes fill-in { from { width: 0; } }
 @media (max-width: 1100px) {
-  .explorer { height: auto; min-height: 0; }
+  /* Stacked cards: the page scrolls, so nothing is capped to the screen height (a cap here cut cards off on phones) */
+  .explorer { height: auto; min-height: 0; max-height: none; }
+  .ex-col { max-height: none; }
+  .ex-input { overflow: visible; }
   .ex-flow { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .ex-arrow { transform: rotate(90deg); height: 30px; padding-top: 0; align-self: center; }
   .ex-scroll { overflow: visible; }

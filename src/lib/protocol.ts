@@ -10,6 +10,12 @@ export const MODEL = {
 
 export type Device = 'auto' | 'webgpu' | 'wasm';
 
+/**
+ * Loading steps, in order: download the files that are not in Cache Storage yet (into the cache),
+ * read them back from the cache, create the ONNX Runtime session, run one warm-up question.
+ */
+export type Stage = 'download' | 'read' | 'session' | 'warmup';
+
 export interface RunItem {
   id: string;
   answer: Answer;
@@ -29,8 +35,9 @@ export type WorkerRequest =
 
 export type WorkerResponse =
   | { type: 'probe'; webgpu: boolean; gpuInfo?: string; cached: boolean; isolated: boolean }
+  /** bytes of the current stage ('download' or 'read') */
   | { type: 'progress'; loaded: number; total: number }
-  | { type: 'file'; file: string; status: string }
+  | { type: 'stage'; stage: Stage; device: Exclude<Device, 'auto'> }
   | { type: 'notice'; message: string }
   | { type: 'ready'; device: Device; loadMs: number; threads: number }
   | { type: 'result'; reqId: number; items: RunItem[]; ms: number; batch: [number, number]; device: Device; bias: ScoreBias }

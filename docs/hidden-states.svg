@@ -1,7 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="783" height="252" viewBox="0 48 783 252" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-<rect y="48" width="783" height="252" rx="12" fill="#ffffff"/>
-<text x="20" y="108" font-size="12" fill="#64748b">output vectors</text>
-<text x="20" y="186" font-size="12" fill="#64748b">model</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="783" height="462" viewBox="0 -162 783 462" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect y="-162" width="783" height="462" rx="12" fill="#ffffff"/>
+<text x="20" y="-138" font-size="12" fill="#64748b">probabilities</text>
+<text x="20" y="-87" font-size="12" fill="#64748b">softmax</text>
+<line x1="405" y1="-54" x2="405" y2="-76" stroke="#0f172a" stroke-width="2"/>
+<line x1="405" y1="-106" x2="405" y2="-128" stroke="#0f172a" stroke-width="2"/>
+<text x="405" y="-136" font-size="17" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#0f172a">p<tspan font-size="12" dy="4" font-style="normal">1</tspan></text>
+<line x1="513" y1="-54" x2="513" y2="-76" stroke="#0f172a" stroke-width="2"/>
+<line x1="513" y1="-106" x2="513" y2="-128" stroke="#0f172a" stroke-width="2"/>
+<text x="513" y="-136" font-size="17" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#0f172a">p<tspan font-size="12" dy="4" font-style="normal">2</tspan></text>
+<line x1="621" y1="-54" x2="621" y2="-76" stroke="#0f172a" stroke-width="2"/>
+<line x1="621" y1="-106" x2="621" y2="-128" stroke="#0f172a" stroke-width="2"/>
+<text x="621" y="-136" font-size="17" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#0f172a">p<tspan font-size="12" dy="4" font-style="normal">3</tspan></text>
+<rect x="363" y="-106" width="300" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="513" y="-87" font-size="12" fill="#334155" text-anchor="middle">sums to 1 across options</text>
+<text x="20" y="-38" font-size="12" fill="#64748b">scores (logits)</text>
+<text x="20" y="13" font-size="12" fill="#64748b">decision head</text>
+<text x="150" y="13" font-size="12" fill="#64748b">one head, applied to each option</text>
+<path d="M729 56 V9 H405" fill="none" stroke="#2563eb" stroke-width="2"/>
+<line x1="405" y1="56" x2="405" y2="24" stroke="#0f172a" stroke-width="2"/>
+<rect x="363" y="-6" width="84" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="405" y="13" font-size="12" fill="#334155" text-anchor="middle">match + fit</text>
+<line x1="405" y1="-6" x2="405" y2="-28" stroke="#0f172a" stroke-width="2"/>
+<text x="405" y="-36" font-size="17" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#0f172a">z<tspan font-size="12" dy="4" font-style="normal">1</tspan></text>
+<line x1="513" y1="56" x2="513" y2="24" stroke="#0f172a" stroke-width="2"/>
+<rect x="471" y="-6" width="84" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="513" y="13" font-size="12" fill="#334155" text-anchor="middle">match + fit</text>
+<line x1="513" y1="-6" x2="513" y2="-28" stroke="#0f172a" stroke-width="2"/>
+<text x="513" y="-36" font-size="17" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#0f172a">z<tspan font-size="12" dy="4" font-style="normal">2</tspan></text>
+<line x1="621" y1="56" x2="621" y2="24" stroke="#0f172a" stroke-width="2"/>
+<rect x="579" y="-6" width="84" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="621" y="13" font-size="12" fill="#334155" text-anchor="middle">match + fit</text>
+<line x1="621" y1="-6" x2="621" y2="-28" stroke="#0f172a" stroke-width="2"/>
+<text x="621" y="-36" font-size="17" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#0f172a">z<tspan font-size="12" dy="4" font-style="normal">3</tspan></text>
+<text x="20" y="108" font-size="12" fill="#64748b">final hidden states</text>
+<text x="20" y="186" font-size="12" fill="#64748b">backbone</text>
 <text x="20" y="258" font-size="12" fill="#64748b">input tokens</text>
 <rect x="140" y="158" width="608" height="48" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
 <text x="444.0" y="187" font-size="13" fill="#334155" text-anchor="middle">Qwen3-0.6B architecture · 28 layers · reads left to right, can't look ahead</text>

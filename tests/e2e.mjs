@@ -100,6 +100,34 @@ try {
   const loadBtn = page.getByRole('button', { name: /(Download & run|Load) model/ });
   const ready = page.locator('.model-panel[data-device]'); // set once the model is loaded (nothing is shown)
   await Promise.race([loadBtn.waitFor({ timeout: 30000 }), ready.waitFor({ timeout: 30000 })]);
+
+  // Phone-sized screens: the cards stack and the page scrolls. No card may cut off its content
+  // (a desktop height cap once hid the question/options and pushed "Run model" out of its card),
+  // and no button may be covered by another element (the arrows once swallowed taps).
+  for (const viewport of [{ width: 375, height: 812 }, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    const bad = await page.evaluate(() => {
+      const out = [];
+      // the header keeps the page's side margin (it once lost it and the logo touched the screen edge)
+      const brand = document.querySelector('.brand-mark').getBoundingClientRect();
+      const card = document.querySelector('.ex-col.card').getBoundingClientRect();
+      if (Math.abs(brand.left - card.left) > 1) out.push(`logo at x=${brand.left}, cards at x=${card.left}`);
+      document.querySelectorAll('.ex-col.card').forEach((c, i) => { if (c.scrollHeight - c.clientHeight > 1) out.push(`card ${i + 1} cut off by ${c.scrollHeight - c.clientHeight}px`); });
+      document.querySelectorAll('.ex-col button').forEach((b) => {
+        b.scrollIntoView({ block: 'center' });
+        const r = b.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (r.width && !b.contains(hit)) out.push(`"${b.textContent.trim()}" covered by ${hit?.className || hit?.tagName}`);
+        const card = b.closest('.ex-col').getBoundingClientRect();
+        if (r.bottom > card.bottom + 0.5) out.push(`"${b.textContent.trim()}" sticks out of its card`);
+      });
+      return out;
+    });
+    console.log(`mobile layout ${viewport.width}×${viewport.height}:`, bad.length ? bad.join('; ') : 'ok');
+    if (bad.length) ok = false;
+  }
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 0));
   const autoLoaded = !(await loadBtn.isVisible());
   console.log('auto-loaded from cache:', autoLoaded);
   if (shots) await page.screenshot({ path: `${shotDir}/01-home.png`, fullPage: false });
@@ -167,6 +195,16 @@ try {
   await page.getByRole('radio', { name: 'Example' }).click();
   if (!(await box(1).inputValue()).startsWith('returns: ')) { ok = false; console.log('example changed'); }
   if (await page.getByRole('button', { name: 'Reset' }).count()) { ok = false; console.log('Reset should be hidden in Example'); }
+
+  // A load that never finished (the tab crashed and the browser reloaded it, as phones do when out of memory)
+  // must not start again by itself, which would crash in a loop: the page waits for a click and says why.
+  await page.evaluate(() => sessionStorage.setItem('dme-loading', 'session'));
+  await page.reload();
+  await loadBtn.waitFor({ timeout: 30000 });
+  await page.waitForTimeout(1000);
+  const guarded = (await page.getByText('The last load did not finish.').isVisible()) && !(await page.locator('.model-panel[data-stage]').count());
+  console.log('interrupted load is not restarted by itself:', guarded);
+  if (!guarded) ok = false;
 } catch (e) {
   ok = false;
   console.log('E2E ERROR', e);
