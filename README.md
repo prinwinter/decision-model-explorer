@@ -35,22 +35,22 @@ The model decides in five steps:
 
 4. **Scores.** The decision head compares each $h_i$ with the same $q$ and gives one number, the score (logit) $z_i$:
 
-   ```math
-   z_i = \underbrace{\frac{\big(W_k\,\mathrm{LN}_h(h_i)\big) \cdot \big(W_q\,\mathrm{LN}_q(q)\big)}{\sqrt{256}}}_{\text{match}} + \underbrace{w^\top \mathrm{GELU}\big(W_c\,\mathrm{LN}_h(h_i) + W_m\,\mathrm{LN}_q(q) + b\big)}_{\text{fit}}
-   ```
+```math
+z_i = \underbrace{\frac{\big(W_k\,\mathrm{LN}_h(h_i)\big) \cdot \big(W_q\,\mathrm{LN}_q(q)\big)}{\sqrt{256}}}_{\text{match}} + \underbrace{w^\top \mathrm{GELU}\big(W_c\,\mathrm{LN}_h(h_i) + W_m\,\mathrm{LN}_q(q) + b\big)}_{\text{fit}}
+```
 
-   - $\mathrm{LN}_h$ and $\mathrm{LN}_q$ are two layer normalizations, each with its own learned parameters, that put $h_i$ and $q$ on the same scale.
-   - **Match** asks whether the option points the same way as the situation. $W_k$ and $W_q$ are learned linear projections that turn each into 256 features, and the dot product adds up how much they agree feature by feature, like query–key matching in attention. It is simple and stable, but it can only reward agreement, one feature at a time.
-   - **Fit** asks whether the option suits the situation once the two are read together. $W_c$ and $W_m$ are learned linear projections whose sum goes through a GELU, and $w$ turns the result into one number, making a small MLP with one hidden layer. Because of the nonlinearity, it can catch what a dot product can't: combinations ("only when both A and B"), exceptions ("looks similar, but wrong here"), or a baseline boost for some kinds of option.
-   - The two are added because scores are logits: adding them combines two pieces of evidence, the way a total score adds a written test and an interview. Match gives the base score and fit corrects it. Training decides how much each one counts.
+- $\mathrm{LN}_h$ and $\mathrm{LN}_q$ are two layer normalizations, each with its own learned parameters, that put $h_i$ and $q$ on the same scale.
+- **Match** asks whether the option points the same way as the situation. $W_k$ and $W_q$ are learned linear projections that turn each into 256 features, and the dot product adds up how much they agree feature by feature, like query–key matching in attention. It is simple and stable, but it can only reward agreement, one feature at a time.
+- **Fit** asks whether the option suits the situation once the two are read together. $W_c$ and $W_m$ are learned linear projections whose sum goes through a GELU, and $w$ turns the result into one number, making a small MLP with one hidden layer. Because of the nonlinearity, it can catch what a dot product can't: combinations ("only when both A and B"), exceptions ("looks similar, but wrong here"), or a baseline boost for some kinds of option.
+- The two are added because scores are logits: adding them combines two pieces of evidence, the way a total score adds a written test and an interview. Match gives the base score and fit corrects it. Training decides how much each one counts.
 
 5. **Probabilities.** A softmax turns the $K$ scores into probabilities that sum to 1, so a higher score means a higher probability:
 
-   ```math
-   p_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}
-   ```
+```math
+p_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}
+```
 
-   ![One final hidden state per token from the backbone; h_i is taken at the last token of each option, q at the last token of the prompt; the decision head scores each h_i against q to give z_i, and a softmax turns the scores into probabilities p_i](docs/hidden-states.svg)
+![One final hidden state per token from the backbone; h_i is taken at the last token of each option, q at the last token of the prompt; the decision head scores each h_i against q to give z_i, and a softmax turns the scores into probabilities p_i](docs/hidden-states.svg)
 
 ## Credits
 
