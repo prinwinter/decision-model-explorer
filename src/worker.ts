@@ -158,9 +158,10 @@ function progressOf(sizes: Record<string, number>) {
 
 /**
  * Gets every model file into memory with one copy each:
- *  1. download the files missing from Cache Storage, streaming them straight INTO the cache
- *     (nothing is held in this worker meanwhile); if there is no cache or no room, download into memory;
- *  2. read the files back from the cache.
+ *  1. download the files missing from Cache Storage ONCE, teeing each body into the cache and into
+ *     memory at the same time. If caching fails (storage full, private windows refusing large entries),
+ *     the bytes are already in memory, so nothing is downloaded twice;
+ *  2. read the files that were already cached (later visits) back from the cache.
  * Caching finishes before the ONNX session is created, so the two never hold copies at the same time.
  */
 async function loadFiles(device: RealDevice): Promise<Record<string, Uint8Array>> {
@@ -181,25 +182,17 @@ async function loadFiles(device: RealDevice): Promise<Record<string, Uint8Array>
       const w = await fetchWatched(f);
       const len = w.res.headers.get('content-length');
       p.size(f, Number(len) || 0);
-      let refetch = false;
       try {
         if (cache && w.res.body) {
-          let n = 0;
-          const counted = w.res.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
-            transform(chunk, c) { w.alive(); n += chunk.byteLength; p.set(f, n); c.enqueue(chunk); },
-          }));
           const headers: Record<string, string> = { 'content-type': 'application/octet-stream' };
           if (len) headers['content-length'] = len;
-          try {
-            await cache.put(fileUrl(f), new Response(counted, { headers }));
-          } catch (e) {
-            if (w.stalled()) throw e;
-            // Storage full, or a browser that refuses large entries (private windows): caching must
-            // never block loading. The body was used up, so download it again, into memory this time.
-            console.warn(`[cache] ${f} could not be cached; downloading it into memory instead.`, e);
-            cache = null;
-            refetch = true;
-          }
+          const [toCache, toMemory] = w.res.body.tee();
+          // Caching must never block loading: a failed put only means the next visit downloads again.
+          const put = cache.put(fileUrl(f), new Response(toCache, { headers })).catch((e) => {
+            if (!w.stalled()) console.warn(`[cache] ${f} could not be cached; it will be downloaded again on the next visit.`, e);
+          });
+          inMemory[f] = await readBody(new Response(toMemory, { headers }), (n) => p.set(f, n), w.alive);
+          await put;
         } else {
           inMemory[f] = await readBody(w.res, (n) => p.set(f, n), w.alive);
         }
@@ -207,10 +200,6 @@ async function loadFiles(device: RealDevice): Promise<Record<string, Uint8Array>
         throw w.stalled() ? stallError(f) : e;
       } finally {
         w.end();
-      }
-      if (refetch) {
-        p.set(f, 0);
-        await download(f);
       }
     };
     await Promise.all(missing.map(download));

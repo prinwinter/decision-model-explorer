@@ -14,7 +14,6 @@ export function ModelPanel({ bare = false }: { bare?: boolean }) {
   const m = useModel();
   const bytes = (m.stage === 'download' || m.stage === 'read') && m.total > 0;
   const pct = bytes ? Math.min(100, (m.loaded / m.total) * 100) : 0;
-  const slow = m.stage === 'session' || m.stage === 'warmup';
 
   return (
     <div className={`model-panel ${bare ? 'bare' : 'card'}`} data-device={m.phase === 'ready' ? m.device : undefined} data-stage={m.phase === 'loading' ? m.stage : undefined}>
@@ -57,7 +56,6 @@ export function ModelPanel({ bare = false }: { bare?: boolean }) {
             <span className="mono hint">{bytes ? `${mb(m.loaded)} / ${mb(m.total)} MB` : ''}</span>
           </div>
           <div className={`progress ${!bytes ? 'indeterminate' : ''}`}><div style={{ width: `${pct}%` }} /></div>
-          {slow && <div className="hint">This can take a minute on a phone.</div>}
         </div>
       )}
     </div>
